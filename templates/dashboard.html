@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Budget Dashboard</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        
+        h1 {
+            color: #333;
+            font-size: 1.8em;
+        }
+        
+        .back-button {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.2s;
+            text-decoration: none;
+            display: inline-block;
+        }
+        
+        .back-button:hover {
+            background: #764ba2;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+        
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .stat-card {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            text-align: center;
+            transition: transform 0.2s;
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 12px rgba(0, 0, 0, 0.15);
+        }
+        
+        .stat-label {
+            color: #999;
+            font-size: 0.9em;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 10px;
+        }
+        
+        .stat-value {
+            font-size: 2.2em;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+        
+        .stat-card.income .stat-value {
+            color: #27ae60;
+        }
+        
+        .stat-card.expense .stat-value {
+            color: #e74c3c;
+        }
+        
+        .stat-card.transactions .stat-value {
+            color: #667eea;
+        }
+        
+        .icon {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+        
+        .transactions-section {
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+        
+        .section-header {
+            background: #f8f9ff;
+            padding: 20px;
+            border-bottom: 1px solid #e0e0e0;
+        }
+        
+        .section-header h2 {
+            color: #333;
+            font-size: 1.3em;
+        }
+        
+        .table-wrapper {
+            overflow-x: auto;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        th {
+            background: #f8f9ff;
+            color: #666;
+            padding: 15px;
+            text-align: left;
+            font-weight: 600;
+            font-size: 0.9em;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            border-bottom: 2px solid #e0e0e0;
+        }
+        
+        td {
+            padding: 15px;
+            border-bottom: 1px solid #f0f0f0;
+            color: #333;
+        }
+        
+        tr:hover {
+            background-color: #f8f9ff;
+        }
+        
+        .amount-positive {
+            color: #27ae60;
+            font-weight: 600;
+        }
+        
+        .amount-negative {
+            color: #e74c3c;
+            font-weight: 600;
+        }
+        
+        .date-cell {
+            color: #999;
+            font-size: 0.95em;
+        }
+        
+        .description-cell {
+            color: #666;
+        }
+        
+        .empty-state {
+            padding: 40px;
+            text-align: center;
+            color: #999;
+        }
+        
+        .empty-state-icon {
+            font-size: 3em;
+            margin-bottom: 15px;
+        }
+        
+        .category-section {
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+            margin-bottom: 30px;
+        }
+        
+        .category-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            padding: 20px;
+        }
+        
+        .category-item {
+            background: #f8f9ff;
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+        }
+        
+        .category-name {
+            color: #666;
+            font-size: 0.9em;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 8px;
+        }
+        
+        .category-amount {
+            font-size: 1.5em;
+            font-weight: 700;
+            color: #e74c3c;
+        }
+        
+        .recurring-section {
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+            margin-bottom: 30px;
+        }
+        
+        .recurring-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 15px;
+            padding: 20px;
+        }
+        
+        .recurring-item {
+            background: linear-gradient(135deg, #fff5f5 0%, #ffe6e6 100%);
+            padding: 18px;
+            border-radius: 8px;
+            border-left: 4px solid #e74c3c;
+        }
+        
+        .recurring-merchant {
+            color: #666;
+            font-size: 0.9em;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 10px;
+            font-weight: 600;
+        }
+        
+        .recurring-cost {
+            font-size: 1.8em;
+            font-weight: 700;
+            color: #e74c3c;
+            margin-bottom: 8px;
+        }
+        
+        .recurring-details {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.85em;
+            color: #999;
+            margin-top: 10px;
+        }
+        
+        .recurring-detail {
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+        }
+        
+        .recurring-label {
+            font-weight: 600;
+            color: #666;
+        }
+        
+        .monthly-total {
+            background: #fee;
+            padding: 15px 20px;
+            border-top: 1px solid #f0f0f0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 1.1em;
+        }
+        
+        .monthly-total-label {
+            color: #666;
+            font-weight: 600;
+        }
+        
+        .monthly-total-amount {
+            font-size: 1.5em;
+            font-weight: 700;
+            color: #e74c3c;
+        }
+        
+        @media (max-width: 768px) {
+            header {
+                flex-direction: column;
+                gap: 15px;
+            }
+            
+            h1 {
+                font-size: 1.5em;
+            }
+            
+            .stats {
+                grid-template-columns: 1fr;
+            }
+            
+            .category-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .recurring-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            th, td {
+                padding: 10px;
+                font-size: 0.9em;
+            }
+            
+            .stat-value {
+                font-size: 1.8em;
+            }
+        }
+        
+        .charts-section {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .chart-card {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        
+        .chart-title {
+            font-size: 1.1em;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 15px;
+        }
+        
+        .chart-container {
+            position: relative;
+            height: 350px;
+            width: 100%;
+        }
+        
+        @media (max-width: 768px) {
+            .charts-section {
+                grid-template-columns: 1fr;
+            }
+            
+            .chart-container {
+                height: 300px;
+            }
+        }
+    </style>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>💰 Budget Dashboard</h1>
+            <a href="/" class="back-button">← Upload New File</a>
+        </header>
+        
+        <div class="stats">
+            <div class="stat-card income">
+                <div class="icon">📈</div>
+                <div class="stat-label">Total Income</div>
+                <div class="stat-value">{{ total_income }}</div>
+            </div>
+            
+            <div class="stat-card expense">
+                <div class="icon">📉</div>
+                <div class="stat-label">Total Expenses</div>
+                <div class="stat-value">{{ total_spend }}</div>
+            </div>
+            
+            <div class="stat-card transactions">
+                <div class="icon">📋</div>
+                <div class="stat-label">Transactions</div>
+                <div class="stat-value">{{ transaction_count }}</div>
+            </div>
+        </div>
+        
+        {% if category_spending %}
+        <div class="category-section">
+            <div class="section-header">
+                <h2>💸 Spending by Category</h2>
+            </div>
+            <div class="category-grid">
+                {% for item in category_spending %}
+                <div class="category-item">
+                    <div class="category-name">{{ item['category'] }}</div>
+                    <div class="category-amount">{{ item['amount'] }}</div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+        
+        <div class="charts-section">
+            <div class="chart-card">
+                <div class="chart-title">📊 Spending by Category</div>
+                <div class="chart-container">
+                    <canvas id="categoryChart"></canvas>
+                </div>
+            </div>
+            
+            <div class="chart-card">
+                <div class="chart-title">📈 Daily Expenses</div>
+                <div class="chart-container">
+                    <canvas id="dailyChart"></canvas>
+                </div>
+            </div>
+        </div>
+        
+        <div class="recurring-section">
+            <div class="section-header">
+                <h2>🔄 Recurring / Subscriptions</h2>
+            </div>
+            
+            {% if recurring_subscriptions|length == 0 %}
+            <div class="empty-state" style="padding: 40px; text-align: center; color: #999;">
+                <div class="empty-state-icon" style="font-size: 3em; margin-bottom: 15px;">🎉</div>
+                <p style="font-size: 1em;">No recurring charges detected for this file.</p>
+            </div>
+            {% else %}
+            <div class="recurring-grid">
+                {% for item in recurring_subscriptions %}
+                <div class="recurring-item">
+                    <div class="recurring-merchant">{{ item['merchant'] }}</div>
+                    <div class="recurring-cost">{{ item['estimated_monthly'] }}/mo</div>
+                    <div class="recurring-details">
+                        <div class="recurring-detail">
+                            <span class="recurring-label">Frequency</span>
+                            <span>{{ item['frequency'] }}</span>
+                        </div>
+                        <div class="recurring-detail">
+                            <span class="recurring-label">Amount</span>
+                            <span>{{ item['avg_amount'] }}</span>
+                        </div>
+                        <div class="recurring-detail">
+                            <span class="recurring-label">Count</span>
+                            <span>{{ item['count'] }}x</span>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            <div class="monthly-total">
+                <span class="monthly-total-label">Estimated Monthly Recurring Cost</span>
+                <span class="monthly-total-amount">{{ total_recurring_monthly }}</span>
+            </div>
+            {% endif %}
+        </div>
+        
+        <div class="transactions-section">
+            <div class="section-header">
+                <h2>Latest 50 Transactions</h2>
+            </div>
+            
+            {% if transactions %}
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Description</th>
+                            <th style="text-align: right;">Amount</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for transaction in transactions %}
+                        <tr>
+                            <td class="date-cell">{{ transaction['date'] }}</td>
+                            <td class="description-cell">{{ transaction['description'] }}</td>
+                            <td style="text-align: right;">
+                                {% set amount_value = transaction['amount']|float %}
+                                {% if amount_value < 0 %}
+                                    <span class="amount-negative">- ${{ "%.2f"|format((amount_value * -1)) }}</span>
+                                {% else %}
+                                    <span class="amount-positive">+ ${{ "%.2f"|format(amount_value) }}</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="empty-state">
+                <div class="empty-state-icon">📭</div>
+                <p>No transactions found</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+    
+    <script>
+        // Category Spending Bar Chart
+        const categoryLabels = {{ chart_category_labels | safe }};
+        const categoryValues = {{ chart_category_values | safe }};
+        
+        const categoryCtx = document.getElementById('categoryChart').getContext('2d');
+        new Chart(categoryCtx, {
+            type: 'bar',
+            data: {
+                labels: categoryLabels,
+                datasets: [{
+                    label: 'Spending ($)',
+                    data: categoryValues,
+                    backgroundColor: [
+                        '#667eea',
+                        '#764ba2',
+                        '#a855f7',
+                        '#d946ef',
+                        '#ec4899',
+                        '#f43f5e',
+                        '#f87171',
+                        '#fb923c'
+                    ],
+                    borderColor: 'rgba(0, 0, 0, 0.1)',
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        display: false
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            callback: function(value) {
+                                return '$' + value.toFixed(0);
+                            }
+                        }
+                    }
+                }
+            }
+        });
+        
+        // Daily Expenses Line Chart
+        const dailyLabels = {{ chart_daily_labels | safe }};
+        const dailyValues = {{ chart_daily_values | safe }};
+        
+        const dailyCtx = document.getElementById('dailyChart').getContext('2d');
+        new Chart(dailyCtx, {
+            type: 'line',
+            data: {
+                labels: dailyLabels,
+                datasets: [{
+                    label: 'Daily Expenses ($)',
+                    data: dailyValues,
+                    borderColor: '#e74c3c',
+                    backgroundColor: 'rgba(231, 76, 60, 0.1)',
+                    borderWidth: 2,
+                    fill: true,
+                    tension: 0.4,
+                    pointRadius: 4,
+                    pointBackgroundColor: '#e74c3c',
+                    pointBorderColor: '#fff',
+                    pointBorderWidth: 2
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        display: true,
+                        position: 'top'
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            callback: function(value) {
+                                return '$' + value.toFixed(0);
+                            }
+                        }
+                    }
+                }
+            }
+        });
+    </script>
+</body>
+</html>
